@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Animals — Study Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #f5f4f0;
+  --surface: #ffffff;
+  --surface2: #eeede9;
+  --text: #1a1a18;
+  --muted: #7a7870;
+  --subtle: #b5b3ac;
+  --border: rgba(0,0,0,0.08);
+  --border2: rgba(0,0,0,0.14);
+  --radius: 18px;
+  --radius-sm: 10px;
+}
+
+html, body {
+  height: 100%;
+  font-family: 'Outfit', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  overflow-x: hidden;
+}
+
+/* ─── PAGE SYSTEM ─── */
+.page { display: none; min-height: 100vh; }
+.page.active { display: flex; flex-direction: column; }
+
+/* ─── TRANSITIONS ─── */
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(22px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes slideBack {
+  from { opacity: 0; transform: translateX(-18px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+.page.active { animation: slideIn 0.35s cubic-bezier(.22,.68,0,1.1) both; }
+.page.back   { animation: slideBack 0.3s ease both; }
+
+/* ─── HOME PAGE ─── */
+#home {
+  background: var(--bg);
+}
+
+.home-header {
+  padding: 3.5rem 2rem 2rem;
+  text-align: center;
+  position: relative;
+}
+
+.home-badge {
+  display: inline-block;
+  background: var(--text);
+  color: var(--bg);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  padding: 5px 14px;
+  border-radius: 99px;
+  margin-bottom: 1.2rem;
+}
+
+.home-title {
+  font-size: clamp(2.4rem, 8vw, 3.8rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  color: var(--text);
+  margin-bottom: 0.6rem;
+}
+
+.home-sub {
+  font-size: 15px;
+  color: var(--muted);
+  font-weight: 400;
+  margin-bottom: 2.5rem;
+}
+
+/* GROUP CARDS on home */
+.home-groups {
+  padding: 0 1.4rem 3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 520px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.group-card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 1.4rem 1.6rem;
+  cursor: pointer;
+  border: 1.5px solid transparent;
+  transition: transform 0.18s, box-shadow 0.18s, border-color 0.18s;
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.group-card::after {
+  content: '→';
+  position: absolute;
+  right: 1.4rem;
+  font-size: 1.1rem;
+  color: var(--subtle);
+  transition: transform 0.18s, color 0.18s;
+}
+
+.group-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+  border-color: var(--border2);
+}
+
+.group-card:hover::after {
+  transform: translateX(4px);
+  color: var(--text);
+}
+
+.group-card:active {
+  transform: scale(0.98);
+}
+
+.group-icon-wrap {
+  width: 54px;
+  height: 54px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.7rem;
+  flex-shrink: 0;
+}
+
+.group-info { flex: 1; min-width: 0; }
+
+.group-name {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 2px;
+  letter-spacing: -0.01em;
+}
+
+.group-desc {
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.group-count {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 99px;
+  margin-top: 4px;
+  display: inline-block;
+}
+
+/* COLOR THEMES per group */
+.theme-vert   { --ac: #2d7a5e; --ac-bg: #e3f5ee; --ac-text: #1a4d3a; }
+.theme-arth   { --ac: #b06010; --ac-bg: #fdf0de; --ac-text: #6b3a08; }
+
+/* ─── GROUP PAGE ─── */
+#group-page {
+  background: var(--bg);
+}
+
+.group-page-header {
+  padding: 1.5rem 1.4rem 1.2rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  position: sticky;
+  top: 0;
+  background: rgba(245,244,240,0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  z-index: 10;
+  border-bottom: 1px solid var(--border);
+}
+
+.back-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 1rem;
+  color: var(--text);
+  flex-shrink: 0;
+  transition: background 0.15s, transform 0.15s;
+  text-decoration: none;
+}
+.back-btn:hover { background: var(--surface2); transform: scale(1.07); }
+
+.page-title-wrap { flex: 1; }
+.page-group-name {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.01em;
+}
+.page-group-sub {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.group-page-icon {
+  font-size: 1.6rem;
+  line-height: 1;
+}
+
+/* ANIMAL TABS */
+.animal-tabs {
+  display: flex;
+  gap: 8px;
+  padding: 1.2rem 1.4rem 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.animal-tabs::-webkit-scrollbar { display: none; }
+
+.tab-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  cursor: pointer;
+  transition: all 0.17s;
+  flex-shrink: 0;
+  min-width: 72px;
+}
+
+.tab-btn .tab-emoji { font-size: 1.4rem; line-height: 1; }
+.tab-btn .tab-label { font-size: 11px; font-weight: 600; color: var(--muted); white-space: nowrap; font-family: 'Outfit', sans-serif; }
+
+.tab-btn.active {
+  background: var(--text);
+  border-color: var(--text);
+}
+.tab-btn.active .tab-label { color: var(--bg); }
+
+.tab-btn:hover:not(.active) {
+  border-color: var(--border2);
+  background: var(--surface2);
+}
+
+/* ANIMAL DETAIL CARD */
+.animal-detail {
+  padding: 1.4rem 1.4rem 3rem;
+}
+
+.animal-card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.animal-card-header {
+  padding: 1.8rem 1.8rem 1.4rem;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: flex-start;
+  gap: 1.2rem;
+}
+
+.animal-big-icon {
+  font-size: 3rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.animal-title {
+  font-size: 1.7rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.animal-habitat {
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.animal-body { padding: 1.6rem 1.8rem; }
+
+.traits-section { margin-bottom: 1.6rem; }
+
+.traits-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--subtle);
+  margin-bottom: 0.7rem;
+}
+
+.trait-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 14.5px;
+  color: var(--text);
+  font-weight: 400;
+  line-height: 1.45;
+}
+.trait-row:last-child { border-bottom: none; }
+
+.trait-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--muted);
+  flex-shrink: 0;
+  margin-top: 6px;
+}
+
+.example-section {
+  background: var(--surface2);
+  border-radius: var(--radius-sm);
+  padding: 1rem 1.2rem;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.example-pin {
+  font-size: 1.2rem;
+  flex-shrink: 0;
+}
+
+.example-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--subtle);
+  margin-bottom: 2px;
+}
+
+.example-name {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.01em;
+}
+
+/* ANIMATION for tab switch */
+@keyframes fadeSlide {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.animal-card { animation: fadeSlide 0.25s ease both; }
+
+/* ─── ANIMAL DETAIL PAGE (single animal) ─── */
+/* Already handled by tab system above */
+
+/* RESPONSIVE */
+@media (min-width: 600px) {
+  .home-header { padding: 5rem 2rem 2rem; }
+  .home-groups { max-width: 560px; }
+  .animal-tabs { padding: 1.4rem 1.8rem 0; gap: 10px; }
+  .animal-detail { padding: 1.6rem 1.8rem 3rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════
+     HOME PAGE
+══════════════════════════════════════════ -->
+<div class="page active" id="home">
+  <div class="home-header">
+    <div class="home-badge">Biology · Animals</div>
+    <h1 class="home-title">Study<br>Guide</h1>
+    <p class="home-sub">Tap a group to see its animals</p>
+  </div>
+
+  <div class="home-groups">
+
+    <div class="group-card theme-vert" onclick="openGroup('vertebrados')">
+      <div class="group-icon-wrap" style="background:#e3f5ee">🦴</div>
+      <div class="group-info">
+        <div class="group-name">Vertebrates</div>
+        <div class="group-desc">Animals with a backbone</div>
+        <span class="group-count" style="background:#e3f5ee; color:#1a4d3a">5 groups</span>
+      </div>
+    </div>
+
+    <div class="group-card theme-arth" onclick="openGroup('arthropods')">
+      <div class="group-icon-wrap" style="background:#fdf0de">🦗</div>
+      <div class="group-info">
+        <div class="group-name">Arthropods</div>
+        <div class="group-desc">Invertebrates with an exoskeleton</div>
+        <span class="group-count" style="background:#fdf0de; color:#6b3a08">4 groups</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     GROUP PAGE
+══════════════════════════════════════════ -->
+<div class="page" id="group-page">
+  <div class="group-page-header">
+    <span class="back-btn" onclick="goHome()">←</span>
+    <div class="page-title-wrap">
+      <div class="page-group-name" id="gp-name">—</div>
+      <div class="page-group-sub" id="gp-sub">—</div>
+    </div>
+    <span class="group-page-icon" id="gp-icon">🦴</span>
+  </div>
+
+  <div class="animal-tabs" id="animal-tabs"></div>
+
+  <div class="animal-detail" id="animal-detail"></div>
+</div>
+
+
+<script>
+// ─── DATA ───────────────────────────────────────────
+const GROUPS = {
+  vertebrados: {
+    name: 'Vertebrates',
+    sub: 'Animals with a backbone',
+    icon: '🦴',
+    animals: [
+      {
+        id: 'fish',
+        name: 'Fish',
+        emoji: '🐟',
+        habitat: 'They all live in water',
+        traits: [
+          'Vertebrates',
+          'Scaly skin',
+          'Fins',
+          'Eggs with no shell'
+        ],
+        example: 'El Dorado'
+      },
+      {
+        id: 'amphibians',
+        name: 'Amphibians',
+        emoji: '🐸',
+        habitat: 'They live on land but go back to the water to breed',
+        traits: [
+          'The larvae is the "tadpole" and lives in water',
+          'Tadpoles have gills for gas exchange',
+          'Adults have lungs'
+        ],
+        example: 'Sapo Achaval'
+      },
+      {
+        id: 'reptiles',
+        name: 'Reptiles',
+        emoji: '🦎',
+        habitat: 'All have scales',
+        traits: [
+          'Their eggs have a soft but waterproof shell',
+          'The shell stops them from drying out'
+        ],
+        example: 'Tortuga Chaqueña'
+      },
+      {
+        id: 'birds',
+        name: 'Birds',
+        emoji: '🐦',
+        habitat: 'They are the only animals with feathers',
+        traits: [
+          'Have a beak',
+          'Their front 2 limbs are wings',
+          'Lay eggs with hard shells'
+        ],
+        example: 'Tacuarita Azul'
+      },
+      {
+        id: 'mammals',
+        name: 'Mammals',
+        emoji: '🦁',
+        habitat: 'They can control their body temperature. Their heart has 4 chambers.',
+        traits: [
+          'Give birth to live young',
+          'Only mammals have uterus and placenta',
+          'Have mammary glands that produce milk to feed their young',
+          'Their skin has hair',
+          'Their ears have a pinna — a flap on the outside of the body that directs sound into the ear'
+        ],
+        example: 'Puma'
+      }
+    ]
+  },
+  arthropods: {
+    name: 'Arthropods',
+    sub: 'Invertebrates with exoskeleton and jointed legs',
+    icon: '🦗',
+    animals: [
+      {
+        id: 'insects',
+        name: 'Insects',
+        emoji: '🐜',
+        habitat: 'Have exoskeleton and tracheae. They are terrestrial.',
+        traits: [
+          '3 pairs of jointed legs',
+          '2 pairs of wings',
+          'Body: head, thorax, abdomen',
+          'One pair of antennae'
+        ],
+        example: 'Hormigas'
+      },
+      {
+        id: 'crustaceans',
+        name: 'Crustaceans',
+        emoji: '🦀',
+        habitat: 'They are aquatic and breathe with gills',
+        traits: [
+          'More than 4 pairs of jointed legs',
+          '2 pairs of antennae'
+        ],
+        example: 'Cangrejo de río'
+      },
+      {
+        id: 'arachnids',
+        name: 'Arachnids',
+        emoji: '🕷️',
+        habitat: 'Land-dwelling organisms',
+        traits: [
+          '4 pairs of jointed legs',
+          'No antennae',
+          'Body: cephalothorax — abdomen'
+        ],
+        example: 'Araña'
+      },
+      {
+        id: 'myriapods',
+        name: 'Myriapods',
+        emoji: '🐛',
+        habitat: 'Centipedes and millipedes',
+        traits: [
+          'Many similar segments',
+          'Each body segment has jointed legs',
+          'One pair of antennae'
+        ],
+        example: 'Escolopendras'
+      }
+    ]
+  }
+};
+
+// ─── STATE ───────────────────────────────────────────
+let currentGroup = null;
+let currentAnimal = 0;
+
+// ─── NAVIGATION ──────────────────────────────────────
+function showPage(id, isBack = false) {
+  document.querySelectorAll('.page').forEach(p => {
+    p.classList.remove('active', 'back');
+    p.style.display = 'none';
+  });
+  const page = document.getElementById(id);
+  page.style.display = 'flex';
+  if (isBack) page.classList.add('back');
+  else page.classList.add('active');
+}
+
+function openGroup(groupId) {
+  currentGroup = groupId;
+  currentAnimal = 0;
+  const g = GROUPS[groupId];
+
+  document.getElementById('gp-name').textContent = g.name;
+  document.getElementById('gp-sub').textContent = g.sub;
+  document.getElementById('gp-icon').textContent = g.icon;
+
+  renderTabs(g);
+  renderAnimal(g, 0);
+  showPage('group-page');
+}
+
+function goHome() {
+  showPage('home', true);
+}
+
+// ─── RENDER TABS ─────────────────────────────────────
+function renderTabs(g) {
+  const container = document.getElementById('animal-tabs');
+  container.innerHTML = g.animals.map((a, i) => `
+    <div class="tab-btn ${i === 0 ? 'active' : ''}" onclick="selectAnimal(${i})" id="tab-${i}">
+      <span class="tab-emoji">${a.emoji}</span>
+      <span class="tab-label">${a.name}</span>
+    </div>
+  `).join('');
+}
+
+function selectAnimal(idx) {
+  const g = GROUPS[currentGroup];
+  document.querySelectorAll('.tab-btn').forEach((t, i) => {
+    t.classList.toggle('active', i === idx);
+  });
+  currentAnimal = idx;
+  renderAnimal(g, idx);
+}
+
+// ─── RENDER ANIMAL CARD ──────────────────────────────
+function renderAnimal(g, idx) {
+  const a = g.animals[idx];
+  const detail = document.getElementById('animal-detail');
+  detail.innerHTML = `
+    <div class="animal-card">
+      <div class="animal-card-header">
+        <span class="animal-big-icon">${a.emoji}</span>
+        <div>
+          <div class="animal-title">${a.name}</div>
+          <div class="animal-habitat">${a.habitat}</div>
+        </div>
+      </div>
+      <div class="animal-body">
+        <div class="traits-section">
+          <div class="traits-label">Key Characteristics</div>
+          ${a.traits.map(t => `
+            <div class="trait-row">
+              <span class="trait-dot"></span>
+              <span>${t}</span>
+            </div>
+          `).join('')}
+        </div>
+        <div class="example-section">
+          <span class="example-pin">📍</span>
+          <div>
+            <div class="example-label">Example from Córdoba</div>
+            <div class="example-name">${a.example}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+</script>
+</body>
+</html>
